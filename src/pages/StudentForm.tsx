@@ -12,7 +12,15 @@ export function StudentForm({ student, onDone }: { student?: Student; onDone: ()
   const { profile } = useAuth();
   const isParent = !student || student.parent_id === profile?.id;
   const [name, setName] = useState(student?.display_name ?? '');
-  const [band, setBand] = useState<AgeBand>(student?.age_band ?? 'child');
+  const [age, setAge] = useState<number>(() => {
+    if (student) {
+      const saved = Number(localStorage.getItem(`mis-pasos:age:${student.id}`));
+      if (saved >= 2 && saved <= 17) return saved;
+      return student.age_band === 'teen' ? 12 : 6;
+    }
+    return 6;
+  });
+  const band: AgeBand = age >= 11 ? 'teen' : 'child';
   const [avatar, setAvatar] = useState(student?.avatar_style ?? 'sol');
   const [phase, setPhase] = useState(student?.active_phase ?? 0);
   const [mods, setMods] = useState<string[]>(student?.enabled_modules ?? MODULES.map((m) => m.key));
@@ -24,10 +32,11 @@ export function StudentForm({ student, onDone }: { student?: Student; onDone: ()
     e.preventDefault();
     const teaching = { active_phase: phase, enabled_consonants: cons };
     const full = { ...teaching, display_name: name.trim(), age_band: band, avatar_style: avatar, enabled_modules: mods };
-    const { error: err } = student
+    const { data, error: err } = student
       ? await supabase.from('students').update(isParent ? full : teaching).eq('id', student.id).select('id').single()
       : await supabase.from('students').insert({ ...full, parent_id: profile!.id }).select('id').single();
     if (err) return setError(errorText(err));
+    if (data?.id) localStorage.setItem(`mis-pasos:age:${data.id}`, String(age));
     setError(undefined); setSaved(true); onDone();
   };
 
@@ -36,16 +45,23 @@ export function StudentForm({ student, onDone }: { student?: Student; onDone: ()
       {isParent && (
         <>
           <label className="block font-bold">Nombre<input className="input" required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} /></label>
-          <label className="block font-bold">Edad
-            <select className="input" value={band} onChange={(e) => setBand(e.target.value as AgeBand)}>
-              <option value="child">2 a 10 años</option><option value="teen">11 a 17 años</option>
+          <label className="block font-bold">Edad (años)
+            <select className="input" value={age} onChange={(e) => setAge(Number(e.target.value))}>
+              {Array.from({ length: 16 }, (_, i) => i + 2).map((n) => (
+                <option key={n} value={n}>{n} años</option>
+              ))}
             </select>
           </label>
           {band === 'child' && (
-            <fieldset><legend className="font-bold">Avatar</legend>
-              {Object.entries(AVATARS).map(([k, a]) => (
-                <button type="button" key={k} aria-pressed={avatar === k} aria-label={k} onClick={() => setAvatar(k)} className={`btn mr-2 text-3xl ${avatar === k ? 'bg-indigo-100 ring-4 ring-indigo-600' : 'bg-slate-100'}`}>{a.emoji}</button>
-              ))}
+            <fieldset><legend className="mb-2 font-bold">Avatar</legend>
+              <div className="flex flex-wrap gap-3">
+                {Object.entries(AVATARS).map(([k, a]) => (
+                  <button type="button" key={k} aria-pressed={avatar === k} aria-label={a.label} onClick={() => setAvatar(k)}
+                    className={`rounded-full p-1 transition ${avatar === k ? 'ring-4 ring-teal-600' : 'opacity-80 hover:opacity-100'}`}>
+                    <img src={a.svg} alt={a.label} className="size-16 rounded-full" />
+                  </button>
+                ))}
+              </div>
             </fieldset>
           )}
         </>
