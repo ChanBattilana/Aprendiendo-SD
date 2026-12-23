@@ -3,23 +3,13 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ExerciseView, resolveContent, type Attempt } from '../components/ExerciseView';
 import { Avatar, ErrorBox, Spinner, useLoad } from '../components/ui';
 import { available, MODULES, photoKey, unlockedExercises, type Exercise, type ModuleKey } from '../data/exercisesCatalog';
+import { DEFAULT_ASSETS_BY_KEY } from '../data/defaultAssets';
 import { useAuth } from '../lib/auth';
 import { BILLING_ENFORCED, getSubscriptions, hasActiveSubscription } from '../lib/billing';
 import { getPhotos, getStudent, getSummary, saveAttempt, type Photo } from '../lib/data';
 import type { Student } from '../lib/database.types';
 import { getRate, preload, RATES, say, setRate, soundOk, soundRetry, stop } from '../lib/audio';
 
-const COLORS: Record<string, { child: string; teen: string }> = {
-  emerald: { child: 'bg-emerald-200 border-emerald-600', teen: 'bg-emerald-900 border-emerald-900 text-white' },
-  sky: { child: 'bg-sky-200 border-sky-600', teen: 'bg-sky-900 border-sky-900 text-white' },
-  rose: { child: 'bg-rose-200 border-rose-500', teen: 'bg-rose-900 border-rose-900 text-white' },
-  violet: { child: 'bg-violet-200 border-violet-600', teen: 'bg-violet-900 border-violet-900 text-white' },
-  pink: { child: 'bg-pink-200 border-pink-500', teen: 'bg-fuchsia-900 border-fuchsia-900 text-white' },
-  amber: { child: 'bg-amber-200 border-amber-500', teen: 'bg-amber-800 border-amber-800 text-white' },
-  orange: { child: 'bg-orange-200 border-orange-500', teen: 'bg-orange-900 border-orange-900 text-white' },
-  indigo: { child: 'bg-indigo-200 border-indigo-600', teen: 'bg-indigo-900 border-indigo-900 text-white' },
-  teal: { child: 'bg-teal-200 border-teal-600', teen: 'bg-teal-900 border-teal-900 text-white' },
-};
 
 async function load(id: string) {
   const [student, summary, photos, subs] = await Promise.all([
@@ -62,8 +52,8 @@ export function Play() {
   };
 
   return (
-    <div data-band={student.age_band} className="min-h-screen uppercase">
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+    <div data-band={student.age_band} className="min-h-screen bg-[#f7f3e9] uppercase">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         {current
           ? <Session key={current.key} student={student} module={current.key} title={current.title} photos={photos} initialDone={done} />
           : (
@@ -77,41 +67,35 @@ export function Play() {
                 <button type="button" onClick={handleExit} className="btn-soft text-sm">SALIR</button>
               </header>
               {exitOpen && <AdultExitGate onClose={() => setExitOpen(false)} />}
-              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {mods.map((m) => {
                   const items = available(m.key, a);
                   if (!items.length) return null;
                   const locked = isLocked(m.phase);
                   const doneCount = items.filter((e) => done.has(e.id)).length;
                   const pct = Math.round((doneCount / items.length) * 100);
-                  const status = doneCount === items.length ? 'COMPLETADO' : doneCount > 0 ? 'EN PROGRESO' : m.phase > student.active_phase ? 'PRÓXIMO PASO' : 'DISPONIBLE';
                   return (
                     <li key={m.key}>
                       {locked ? (
-                        <div className="flex h-44 flex-col justify-between rounded-3xl border-2 border-slate-200 bg-slate-100 p-5 text-slate-500">
-                          <div className="flex items-center justify-between">
-                            <span aria-hidden className="text-2xl font-black">🔒</span>
-                            <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-black">PLAN REQUERIDO</span>
-                          </div>
+                        <div className="flex h-48 flex-col justify-between rounded-3xl border border-stone-300/80 bg-stone-100 p-5 text-stone-500">
+                          <span aria-hidden className="text-2xl">🔒</span>
                           <div>
-                            <p className="text-xl font-black">{m.title}</p>
-                            <p className="text-xs font-bold">FASE {m.phase}</p>
+                            <p className="text-lg font-black">{m.title}</p>
+                            <p className="text-xs font-bold">PLAN REQUERIDO</p>
                           </div>
                         </div>
                       ) : (
-                        <Link to={`/alumno/${id}/${m.key}`} className={`flex h-44 flex-col justify-between rounded-3xl border-b-8 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${COLORS[m.color]![student.age_band]}`}>
-                          <div className="flex items-center justify-between gap-2">
-                            {student.age_band === 'child' ? <span aria-hidden className="text-3xl font-black">{m.icon}</span> : <span className="text-xs font-black opacity-80">FASE {m.phase}</span>}
-                            <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-black text-slate-900">{status}</span>
-                          </div>
+                        <Link to={`/alumno/${id}/${m.key}`} className="flex h-48 flex-col justify-between rounded-3xl border border-stone-300/90 bg-[#fffdf7] p-5 text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md">
+                          <ModulePreview moduleKey={m.key} icon={m.icon} />
                           <div>
-                            <p className="text-xl font-black">{m.title}</p>
-                            <div className="mt-2 flex items-center gap-2">
-                              <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-black/15">
-                                <div className="h-full rounded-full bg-current transition-all" style={{ width: `${pct}%` }} />
-                              </div>
-                              <span className="text-xs font-black">{doneCount}/{items.length}</span>
+                            <p className="text-lg font-black leading-tight text-slate-900">{m.title}</p>
+                            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-stone-200/90">
+                              <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${pct}%` }} />
                             </div>
+                            <p className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-600">
+                              {doneCount === 0 && <span className="inline-block size-2 rounded-full bg-amber-400" />}
+                              <span>{doneCount} DE {items.length}{doneCount === 0 ? ' · SIN EMPEZAR' : ''}</span>
+                            </p>
                           </div>
                         </Link>
                       )}
@@ -119,11 +103,11 @@ export function Play() {
                   );
                 })}
                 <li>
-                  <Link to={`/imprimir/${id}`} className="flex h-44 flex-col justify-between rounded-3xl border-2 border-dashed border-slate-300 bg-white p-5 text-slate-700 shadow-sm transition hover:border-indigo-400 hover:text-indigo-700">
-                    <span aria-hidden className="text-3xl">🖨️</span>
+                  <Link to={`/imprimir/${id}`} className="flex h-48 flex-col justify-between rounded-3xl border border-stone-300/90 bg-[#fffdf7] p-5 text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md">
+                    <span className="grid size-11 place-items-center rounded-xl border border-stone-200 bg-amber-50 text-2xl">🖨️</span>
                     <div>
-                      <p className="text-xl font-black">FICHAS IMPRIMIBLES</p>
-                      <p className="text-xs font-bold text-slate-500">MATERIAL PARA PAPEL</p>
+                      <p className="text-lg font-black leading-tight">FICHAS IMPRIMIBLES</p>
+                      <p className="mt-1 text-xs font-bold text-slate-500">MATERIAL PARA PAPEL</p>
                     </div>
                   </Link>
                 </li>
@@ -170,6 +154,49 @@ function Session({ student, module, title, photos, initialDone }: { student: Stu
         onDone={() => setDone((d) => new Set(d).add(current.id))} onNext={next} />
     </>
   );
+}
+
+function ModulePreview({ moduleKey, icon }: { moduleKey: ModuleKey; icon: string }) {
+  if (moduleKey === 'vowels') {
+    return (
+      <div className="flex gap-1.5">
+        {['A', 'E', 'I', 'O', 'U'].map((v) => (
+          <span key={v} className="grid size-8 place-items-center rounded-lg border border-stone-200 bg-amber-50 text-sm font-black text-rose-700 shadow-2xs">{v}</span>
+        ))}
+      </div>
+    );
+  }
+  if (moduleKey === 'articulemes') {
+    return (
+      <div className="flex gap-1.5">
+        {['A', 'O', 'E'].map((k) => {
+          const src = DEFAULT_ASSETS_BY_KEY.get(`articuleme:${k}`)?.url;
+          return src ? <img key={k} src={src} alt="" className="size-10 rounded-xl border border-stone-200 object-cover" /> : null;
+        })}
+      </div>
+    );
+  }
+  if (moduleKey === 'emotions') {
+    return (
+      <div className="flex gap-1.5">
+        {['FELIZ', 'TRISTE', 'ENOJADO'].map((k) => {
+          const src = DEFAULT_ASSETS_BY_KEY.get(`emotion:${k}`)?.url;
+          return src ? <img key={k} src={src} alt="" className="size-10 rounded-xl border border-stone-200 object-cover" /> : null;
+        })}
+      </div>
+    );
+  }
+  if (moduleKey === 'syllables') {
+    return (
+      <div className="flex gap-1 text-xl font-black tracking-wide">
+        <span className="text-sky-700">MA</span><span className="text-rose-600">PE</span>
+      </div>
+    );
+  }
+  if (moduleKey === 'math') {
+    return <span className="inline-grid h-10 w-14 place-items-center rounded-xl border border-stone-200 bg-amber-50 text-base font-black text-rose-700">123</span>;
+  }
+  return <span className="grid size-11 place-items-center rounded-xl border border-stone-200 bg-amber-50 text-xl font-black text-teal-800">{icon}</span>;
 }
 
 function AdultExitGate({ onClose }: { onClose: () => void }) {
