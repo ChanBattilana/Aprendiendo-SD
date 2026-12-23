@@ -36,8 +36,12 @@ async function load(id: string) {
   };
 }
 
+const PIN_KEY = 'mis-pasos:adult-pin';
+const PIN_ENABLED_KEY = 'mis-pasos:pin-enabled';
+
 export function Play() {
   const { id = '', module } = useParams();
+  const nav = useNavigate();
   const [exitOpen, setExitOpen] = useState(false);
   const { profile } = useAuth();
   const { data, error, reload } = useLoad(() => load(id), [id]);
@@ -47,44 +51,82 @@ export function Play() {
   if (!student) return <p className="p-6">NO ENCONTRAMOS ESTE PERFIL. <Link to="/" className="underline">VOLVER</Link></p>;
   const isLocked = (phase: number) => phase >= 2 && profile?.role === 'parent' && !premiumActive;
   const a = { consonants: student.enabled_consonants, photos: new Set(photos.keys()), done };
-  const mods = MODULES.filter((m) => m.phase <= student.active_phase && student.enabled_modules.includes(m.key));
+  // Mostramos todos los módulos habilitados para que el alumno y tutor puedan explorar el camino completo.
+  const mods = MODULES.filter((m) => student.enabled_modules.includes(m.key));
   const current = mods.find((m) => m.key === module && !isLocked(m.phase));
+
+  const handleExit = () => {
+    const pinEnabled = localStorage.getItem(PIN_ENABLED_KEY) === 'true' && /^\d{4}$/.test(localStorage.getItem(PIN_KEY) ?? '');
+    if (pinEnabled) setExitOpen(true);
+    else nav('/');
+  };
+
   return (
     <div data-band={student.age_band} className="min-h-screen uppercase">
-      <div className="mx-auto max-w-3xl p-4">
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         {current
           ? <Session key={current.key} student={student} module={current.key} title={current.title} photos={photos} initialDone={done} />
           : (
             <>
-              <header className="mb-6 flex items-center gap-4">
+              <header className="mb-8 flex flex-wrap items-center gap-4 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm">
                 <Avatar name={student.display_name} band={student.age_band} style={student.avatar_style} photo={photos.get('portrait')?.url} />
-                <h1 className="mr-auto text-3xl font-black">HOLA, {student.display_name}</h1>
-                <button type="button" onClick={() => setExitOpen(true)} className="text-sm font-bold underline">SALIR</button>
+                <div className="mr-auto">
+                  <p className="text-xs font-extrabold tracking-widest text-indigo-600">MI CAMINO · FASE {student.active_phase}</p>
+                  <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">HOLA, {student.display_name}</h1>
+                </div>
+                <button type="button" onClick={handleExit} className="btn-soft text-sm">SALIR</button>
               </header>
               {exitOpen && <AdultExitGate onClose={() => setExitOpen(false)} />}
-              <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {mods.map((m) => {
                   const items = available(m.key, a);
                   if (!items.length) return null;
                   const locked = isLocked(m.phase);
+                  const doneCount = items.filter((e) => done.has(e.id)).length;
+                  const pct = Math.round((doneCount / items.length) * 100);
+                  const status = doneCount === items.length ? 'COMPLETADO' : doneCount > 0 ? 'EN PROGRESO' : m.phase > student.active_phase ? 'PRÓXIMO PASO' : 'DISPONIBLE';
                   return (
                     <li key={m.key}>
                       {locked ? (
-                        <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-3xl border-b-8 border-slate-300 bg-slate-100 p-3 text-center text-slate-500">
-                          <span aria-hidden className="text-3xl font-black">🔒</span>
-                          <span className="text-xl font-black">{m.title}</span>
-                          <span className="text-xs font-bold">PLAN ACTIVO REQUERIDO</span>
+                        <div className="flex h-44 flex-col justify-between rounded-3xl border-2 border-slate-200 bg-slate-100 p-5 text-slate-500">
+                          <div className="flex items-center justify-between">
+                            <span aria-hidden className="text-2xl font-black">🔒</span>
+                            <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-black">PLAN REQUERIDO</span>
+                          </div>
+                          <div>
+                            <p className="text-xl font-black">{m.title}</p>
+                            <p className="text-xs font-bold">FASE {m.phase}</p>
+                          </div>
                         </div>
                       ) : (
-                        <Link to={`/alumno/${id}/${m.key}`} className={`flex h-40 flex-col items-center justify-center gap-2 rounded-3xl border-b-8 p-3 text-center ${COLORS[m.color]![student.age_band]}`}>
-                          {student.age_band === 'child' && <span aria-hidden className="text-4xl font-black">{m.icon}</span>}
-                          <span className="text-xl font-black">{m.title}</span>
-                          <span className="text-sm font-bold">{items.filter((e) => done.has(e.id)).length} / {items.length}</span>
+                        <Link to={`/alumno/${id}/${m.key}`} className={`flex h-44 flex-col justify-between rounded-3xl border-b-8 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${COLORS[m.color]![student.age_band]}`}>
+                          <div className="flex items-center justify-between gap-2">
+                            {student.age_band === 'child' ? <span aria-hidden className="text-3xl font-black">{m.icon}</span> : <span className="text-xs font-black opacity-80">FASE {m.phase}</span>}
+                            <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-black text-slate-900">{status}</span>
+                          </div>
+                          <div>
+                            <p className="text-xl font-black">{m.title}</p>
+                            <div className="mt-2 flex items-center gap-2">
+                              <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-black/15">
+                                <div className="h-full rounded-full bg-current transition-all" style={{ width: `${pct}%` }} />
+                              </div>
+                              <span className="text-xs font-black">{doneCount}/{items.length}</span>
+                            </div>
+                          </div>
                         </Link>
                       )}
                     </li>
                   );
                 })}
+                <li>
+                  <Link to={`/imprimir/${id}`} className="flex h-44 flex-col justify-between rounded-3xl border-2 border-dashed border-slate-300 bg-white p-5 text-slate-700 shadow-sm transition hover:border-indigo-400 hover:text-indigo-700">
+                    <span aria-hidden className="text-3xl">🖨️</span>
+                    <div>
+                      <p className="text-xl font-black">FICHAS IMPRIMIBLES</p>
+                      <p className="text-xs font-bold text-slate-500">MATERIAL PARA PAPEL</p>
+                    </div>
+                  </Link>
+                </li>
               </ul>
               {mods.length === 0 && <p className="card">TODAVÍA NO HAY ACTIVIDADES HABILITADAS.</p>}
             </>
@@ -95,6 +137,7 @@ export function Play() {
 }
 
 function Session({ student, module, title, photos, initialDone }: { student: Student; module: ModuleKey; title: string; photos: Map<string, Photo>; initialDone: Set<string> }) {
+  const nav = useNavigate();
   const [done, setDone] = useState(() => new Set(initialDone));
   const availability = { consonants: student.enabled_consonants, photos: new Set(photos.keys()), done };
   const items = available(module, availability);
@@ -106,7 +149,9 @@ function Session({ student, module, title, photos, initialDone }: { student: Stu
   const next = () => {
     const i = items.indexOf(current);
     const rest = [...items.slice(i + 1), ...items.slice(0, i)].filter((e) => open.has(e.id));
-    setCurrentId((rest.find((e) => !done.has(e.id)) ?? rest[0] ?? current).id);
+    const pending = rest.find((e) => !done.has(e.id));
+    if (pending) setCurrentId(pending.id);
+    else nav(`/alumno/${student.id}`);
   };
   return (
     <>
@@ -127,29 +172,17 @@ function Session({ student, module, title, photos, initialDone }: { student: Stu
   );
 }
 
-const PIN_KEY = 'mis-pasos:adult-pin';
-
 function AdultExitGate({ onClose }: { onClose: () => void }) {
   const nav = useNavigate();
   const savedPin = useMemo(() => localStorage.getItem(PIN_KEY) ?? '', []);
-  const [challenge] = useState(() => {
-    const a = 3 + Math.floor(Math.random() * 6);
-    const b = 2 + Math.floor(Math.random() * 5);
-    return { a, b, answer: String(a * b) };
-  });
   const [value, setValue] = useState('');
-  const [newPin, setNewPin] = useState('');
   const [error, setError] = useState(false);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const expected = savedPin || challenge.answer;
-    if (value.trim() !== expected) {
+    if (value.trim() !== savedPin) {
       setError(true);
       return;
-    }
-    if (!savedPin && /^\d{4}$/.test(newPin.trim())) {
-      localStorage.setItem(PIN_KEY, newPin.trim());
     }
     nav('/');
   };
@@ -158,35 +191,17 @@ function AdultExitGate({ onClose }: { onClose: () => void }) {
     <div role="dialog" aria-modal="true" aria-labelledby="adult-exit-title" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 normal-case">
       <form onSubmit={submit} className="card w-full max-w-sm space-y-3 bg-white">
         <h2 id="adult-exit-title" className="text-xl font-black text-slate-900">Salida al panel adulto</h2>
-        <p className="text-sm text-slate-600">
-          {savedPin
-            ? 'Ingresá tu PIN de 4 dígitos para salir del modo alumno.'
-            : `Confirmación adulta: ¿cuánto es ${challenge.a} × ${challenge.b}?`}
-        </p>
+        <p className="text-sm text-slate-600">Ingresá tu PIN de 4 dígitos para salir del modo alumno.</p>
         <input
           autoFocus
           inputMode="numeric"
-          type={savedPin ? 'password' : 'text'}
+          type="password"
           maxLength={4}
           className="input"
-          placeholder={savedPin ? 'PIN de 4 dígitos' : 'Respuesta'}
+          placeholder="PIN de 4 dígitos"
           value={value}
           onChange={(e) => { setValue(e.target.value); setError(false); }}
         />
-        {!savedPin && (
-          <label className="block text-xs text-slate-600">
-            Opcional: configurar PIN de 4 dígitos para próximas salidas
-            <input
-              inputMode="numeric"
-              pattern="\d{4}"
-              maxLength={4}
-              className="input mt-1"
-              placeholder="Ej.: 1234"
-              value={newPin}
-              onChange={(e) => setNewPin(e.target.value)}
-            />
-          </label>
-        )}
         {error && <p className="text-sm font-bold text-rose-700">No coincide. Intentá de nuevo.</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-soft" onClick={onClose}>Cancelar</button>
@@ -250,7 +265,11 @@ function Step({ exercise: e, studentId, photo, onDone, onNext }: { exercise: Exe
         {feedback === 'retry' && e.content.kind !== 'trace' && <p className="text-2xl font-black text-amber-800">CASI. ESCUCHÁ Y PROBÁ OTRA VEZ</p>}
       </div>
       {pending.length > 0 && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-center font-bold text-amber-900">NO SE PUDO GUARDAR. <button className="underline" onClick={() => void persist(pending)}>REINTENTAR</button></p>}
-      <div className="text-center"><button className={feedback === 'ok' ? 'btn-primary text-xl' : 'btn-soft'} disabled={pending.length > 0} onClick={onNext}>SIGUIENTE →</button></div>
+      <div className="text-center">
+        <button className={feedback === 'ok' ? 'btn-primary w-full max-w-xs text-2xl py-4 shadow-md' : 'btn-soft'} disabled={pending.length > 0} onClick={onNext}>
+          {feedback === 'ok' ? 'SIGUIENTE →' : 'SALTAR →'}
+        </button>
+      </div>
     </main>
   );
 }

@@ -22,13 +22,15 @@ export function Plans() {
           <option value="mercadopago">Mercado Pago</option><option value="stripe">Stripe</option>
         </select>
       </label>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-3">
         {PLANS.map((p) => (
-          <li key={p.id} className={`card ${p.best ? 'border-4 !border-emerald-600' : ''}`}>
-            {p.best && <p className="font-black text-emerald-700">MEJOR AHORRO</p>}
-            <h2 className="text-2xl font-black">{p.name}</h2>
-            <p>{p.months} {p.months === 1 ? 'mes' : 'meses'}</p>
-            <p className="my-3 font-bold">{p.price}</p>
+          <li key={p.id} className={`card flex flex-col justify-between transition hover:shadow-md ${p.best ? 'border-2 !border-emerald-500 ring-4 ring-emerald-50' : ''}`}>
+            <div>
+              {p.best && <span className="mb-2 inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">MEJOR AHORRO</span>}
+              <h2 className="text-2xl font-black text-slate-900">{p.name}</h2>
+              <p className="text-sm font-semibold text-slate-500">{p.months} {p.months === 1 ? 'mes' : 'meses'}</p>
+              <p className="my-4 text-2xl font-black text-indigo-700">{p.price}</p>
+            </div>
             <button className="btn-primary w-full" onClick={() => void choose(p.id)}>Elegir</button>
           </li>
         ))}

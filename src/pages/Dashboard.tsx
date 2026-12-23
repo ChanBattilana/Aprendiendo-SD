@@ -31,12 +31,22 @@ export function Dashboard() {
         </form>
       )}
       {!data && !error && <Spinner />}
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data?.map((s) => (
-          <li key={s.id} className="card">
-            <div className="mb-3 flex items-center gap-3">
+          <li key={s.id} className="card flex flex-col justify-between transition hover:shadow-md">
+            <div className="mb-4 flex items-center gap-4">
               <Avatar name={s.display_name} band={s.age_band} style={s.avatar_style} />
-              <div><p className="text-xl font-black">{s.display_name}</p><p className="text-sm text-slate-600">{s.age_band === 'child' ? '2 a 10 años' : '11 a 17 años'} · Fase {s.active_phase}</p></div>
+              <div>
+                <p className="text-xl font-black text-slate-900">{s.display_name}</p>
+                <div className="mt-1 flex flex-wrap gap-1.5 text-xs font-bold">
+                  <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-indigo-700">
+                    {s.age_band === 'child' ? '2 a 10 años' : '11 a 17 años'}
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">
+                    Fase {s.active_phase}
+                  </span>
+                </div>
+              </div>
             </div>
             <div className="flex gap-2">
               <Link className="btn-primary grow" to={`/alumno/${s.id}`}>Practicar</Link>

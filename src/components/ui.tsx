@@ -22,10 +22,13 @@ export const ErrorBox = ({ text }: { text?: string | null }) =>
 export function Page({ title, children, back }: { title: string; children: ReactNode; back?: string }) {
   const { profile, signOut } = useAuth();
   return (
-    <div className="mx-auto max-w-4xl p-4">
-      <header className="no-print mb-5 flex flex-wrap items-center gap-2">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+      <header className="no-print mb-6 flex flex-wrap items-center gap-3 border-b border-slate-200 pb-4">
         {back && <Link to={back} className="btn-soft">← Volver</Link>}
-        <h1 className="mr-auto text-2xl font-black">{title}</h1>
+        <div className="mr-auto">
+          <p className="text-xs font-extrabold tracking-widest text-indigo-600 uppercase">Mis Pasos</p>
+          <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">{title}</h1>
+        </div>
         {profile?.role === 'parent' && <Link to="/planes" className="btn-soft">Planes</Link>}
         <button className="btn-soft" onClick={() => void signOut()}>Cerrar sesión</button>
       </header>
