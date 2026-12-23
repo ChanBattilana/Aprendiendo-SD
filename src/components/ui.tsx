@@ -26,7 +26,7 @@ export function Page({ title, children, back }: { title: string; children: React
       <header className="no-print mb-6 flex flex-wrap items-center gap-3 border-b border-slate-200 pb-4">
         {back && <Link to={back} className="btn-soft">← Volver</Link>}
         <div className="mr-auto">
-          <p className="text-xs font-extrabold tracking-widest text-indigo-600 uppercase">Mis Pasos</p>
+          <p className="text-xs font-extrabold tracking-widest text-teal-700 uppercase">Mis Pasos</p>
           <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">{title}</h1>
         </div>
         {profile?.role === 'parent' && <Link to="/planes" className="btn-soft">Planes</Link>}

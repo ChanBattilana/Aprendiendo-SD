@@ -8,11 +8,52 @@ import { errorText, redirect, supabase } from '../lib/supabase';
 type Mode = 'login' | 'register' | 'reset';
 
 const Shell = ({ title, children }: { title: string; children: ReactNode }) => (
-  <main className="mx-auto max-w-md p-5">
-    <p className="mb-1 text-4xl font-black text-indigo-700">MIS PASOS</p>
-    <h1 className="mb-4 text-xl font-bold">{title}</h1>
-    <div className="card space-y-3">{children}</div>
-  </main>
+  <div className="min-h-screen bg-[#fffaf3] lg:grid lg:grid-cols-2">
+    {/* Panel visual: hero superior en mobile/tablet, columna izquierda en desktop */}
+    <aside className="relative flex flex-col justify-between bg-gradient-to-br from-teal-700 via-teal-600 to-amber-500 p-6 text-white sm:p-10 lg:p-12">
+      <div className="flex items-center justify-between">
+        <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-extrabold tracking-widest uppercase backdrop-blur-sm">
+          Mis Pasos
+        </span>
+        <span className="rounded-full bg-amber-300 px-3 py-1 text-xs font-black text-slate-900 uppercase">
+          Casa + Consultorio
+        </span>
+      </div>
+
+      <div className="my-6 lg:my-auto">
+        <div className="overflow-hidden rounded-3xl border-4 border-white/80 bg-[#fffaf3] shadow-xl">
+          <img
+            src="/images/login-hero.jpg"
+            alt="Chicos estudiando con cuadernos, lápices de colores y un pizarrón con vocales en mayúsculas"
+            className="h-52 w-full object-cover sm:h-72 lg:h-80"
+          />
+        </div>
+        <h2 className="mt-6 text-2xl font-black tracking-tight uppercase sm:text-3xl lg:text-4xl">
+          Aprender paso a paso
+        </h2>
+        <p className="mt-2 max-w-md text-sm font-medium text-teal-50 sm:text-base">
+          Actividades claras, visuales y progresivas para acompañar cada logro entre la familia y la psicopedagoga.
+        </p>
+      </div>
+
+      <p className="hidden text-xs font-semibold text-teal-100/90 lg:block">
+        Diseñado con alto contraste, lectura en mayúsculas y seguimiento compartido.
+      </p>
+    </aside>
+
+    {/* Columna de acceso */}
+    <main className="flex items-center justify-center p-5 sm:p-10">
+      <div className="w-full max-w-md">
+        <div className="card space-y-4 border-slate-200/80 shadow-md">
+          <div>
+            <p className="text-xs font-extrabold tracking-widest text-teal-700 uppercase">Acceso</p>
+            <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">{title}</h1>
+          </div>
+          {children}
+        </div>
+      </div>
+    </main>
+  </div>
 );
 
 export function AuthPage({ mode }: { mode: Mode }) {
@@ -34,7 +75,11 @@ export function AuthPage({ mode }: { mode: Mode }) {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
         if (err) throw err;
       } else if (mode === 'register') {
-        const { data, error: err } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name, role }, emailRedirectTo: redirect('/') } });
+        const { data, error: err } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: name, role }, emailRedirectTo: redirect('/') },
+        });
         if (err) throw err;
         if (!data.session) setInfo('Si el email es nuevo, te enviamos un enlace para confirmar la cuenta.');
       } else {
@@ -47,7 +92,10 @@ export function AuthPage({ mode }: { mode: Mode }) {
   };
 
   const oauth = async (provider: 'google' | 'azure') => {
-    const { error: err } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: redirect('/'), scopes: provider === 'azure' ? 'email' : undefined } });
+    const { error: err } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: redirect('/'), scopes: provider === 'azure' ? 'email' : undefined },
+    });
     if (err) setError(errorText(err));
   };
 
@@ -56,31 +104,69 @@ export function AuthPage({ mode }: { mode: Mode }) {
       <form onSubmit={(e) => void submit(e)} className="space-y-3">
         {mode === 'register' && (
           <>
-            <label className="block">Nombre<input className="input" required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
-            <label className="block">Soy
-              <select className="input" value={role} onChange={(e) => setRole(e.target.value as Role)}>
+            <label className="block text-sm font-bold text-slate-700">
+              Nombre
+              <input className="input mt-1" required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+            </label>
+            <label className="block text-sm font-bold text-slate-700">
+              Soy
+              <select className="input mt-1" value={role} onChange={(e) => setRole(e.target.value as Role)}>
                 <option value="parent">Madre, padre o tutor</option>
                 <option value="therapist">Psicopedagoga/o</option>
               </select>
             </label>
           </>
         )}
-        <label className="block">Email<input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
+        <label className="block text-sm font-bold text-slate-700">
+          Email
+          <input className="input mt-1" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+        </label>
         {mode !== 'reset' && (
-          <label className="block">Contraseña<input className="input" type="password" required minLength={mode === 'register' ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
+          <label className="block text-sm font-bold text-slate-700">
+            Contraseña
+            <input
+              className="input mt-1"
+              type="password"
+              required
+              minLength={mode === 'register' ? 8 : undefined}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+            />
+          </label>
         )}
         <ErrorBox text={error} />
-        {info && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-emerald-900">{info}</p>}
-        <button className="btn-primary w-full" disabled={busy}>{busy ? 'Un momento…' : mode === 'login' ? 'Ingresar' : mode === 'register' ? 'Registrarme' : 'Enviar enlace'}</button>
+        {info && <p role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">{info}</p>}
+        <button className="btn-primary w-full bg-teal-700 hover:bg-teal-800" disabled={busy}>
+          {busy ? 'Un momento…' : mode === 'login' ? 'INGRESAR' : mode === 'register' ? 'CREAR CUENTA' : 'ENVIAR ENLACE'}
+        </button>
       </form>
+
       {mode !== 'reset' && (
-        <>
-          <button className="btn-soft w-full" onClick={() => void oauth('google')}>Continuar con Google</button>
-          <button className="btn-soft w-full" onClick={() => void oauth('azure')}>Continuar con Microsoft / Outlook</button>
-        </>
+        <div className="space-y-2 pt-1">
+          <div className="relative flex items-center py-1">
+            <div className="grow border-t border-slate-200" />
+            <span className="mx-3 text-xs font-bold text-slate-400 uppercase">o</span>
+            <div className="grow border-t border-slate-200" />
+          </div>
+          <button type="button" className="btn-soft w-full" onClick={() => void oauth('google')}>
+            CONTINUAR CON GOOGLE
+          </button>
+          <button type="button" className="btn-soft w-full" onClick={() => void oauth('azure')}>
+            CONTINUAR CON MICROSOFT / OUTLOOK
+          </button>
+        </div>
       )}
-      <nav className="flex justify-between text-sm font-semibold text-indigo-700">
-        {mode === 'login' ? <><Link to="/registro">Crear cuenta</Link><Link to="/recuperar">Olvidé mi contraseña</Link></> : <Link to="/ingresar">Volver a ingresar</Link>}
+
+      <nav className="flex flex-wrap justify-between gap-2 pt-2 text-sm font-bold text-teal-700">
+        {mode === 'login' ? (
+          <>
+            <Link className="hover:underline" to="/registro">CREAR CUENTA</Link>
+            <Link className="hover:underline" to="/recuperar">OLVIDÉ MI CONTRASEÑA</Link>
+          </>
+        ) : (
+          <Link className="hover:underline" to="/ingresar">VOLVER A INGRESAR</Link>
+        )}
       </nav>
     </Shell>
   );
@@ -100,16 +186,25 @@ export function NewPassword() {
   };
   return (
     <Shell title="Nueva contraseña">
-      {!session ? <p>El enlace venció o no es válido. <Link className="underline" to="/recuperar">Pedí otro</Link>.</p> : ok ? (
-        <>
-          <p>Contraseña actualizada.</p>
-          <button className="btn-primary" onClick={() => void signOut().then(() => nav('/ingresar'))}>Ingresar de nuevo</button>
-        </>
+      {!session ? (
+        <p className="text-sm text-slate-700">
+          El enlace venció o no es válido. <Link className="font-bold text-teal-700 underline" to="/recuperar">Pedí otro</Link>.
+        </p>
+      ) : ok ? (
+        <div className="space-y-3">
+          <p className="font-semibold text-emerald-800">Contraseña actualizada.</p>
+          <button className="btn-primary w-full bg-teal-700 hover:bg-teal-800" onClick={() => void signOut().then(() => nav('/ingresar'))}>
+            INGRESAR DE NUEVO
+          </button>
+        </div>
       ) : (
         <form onSubmit={(e) => void submit(e)} className="space-y-3">
-          <label className="block">Contraseña nueva<input className="input" type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></label>
+          <label className="block text-sm font-bold text-slate-700">
+            Contraseña nueva
+            <input className="input mt-1" type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+          </label>
           <ErrorBox text={error} />
-          <button className="btn-primary w-full">Guardar</button>
+          <button className="btn-primary w-full bg-teal-700 hover:bg-teal-800">GUARDAR</button>
         </form>
       )}
     </Shell>
