@@ -88,86 +88,18 @@ const EMOTION_CARDS: Record<string, string> = {
 };
 
 const WORD_CARDS: Record<string, string> = {
-  PAN: card(
-    '#FEF3C7',
-    '#D97706',
-    `<ellipse cx="140" cy="122" rx="78" ry="42" fill="#D97706" stroke="#78350F" stroke-width="5"/>
-     <path d="M98 106 L114 122 M132 100 L148 118 M166 106 L180 122" stroke="#FDE68A" stroke-width="6" stroke-linecap="round"/>`
-  ),
-  LECHE: card(
-    '#E0F2FE',
-    '#0284C7',
-    `<rect x="98" y="62" width="84" height="118" rx="10" fill="#FFFFFF" stroke="#0369A1" stroke-width="5"/>
-     <polygon points="98,62 140,32 182,62" fill="#BAE6FD" stroke="#0369A1" stroke-width="5" stroke-linejoin="round"/>
-     <rect x="112" y="96" width="56" height="34" rx="6" fill="#38BDF8"/>`
-  ),
-  MAMÁ: card(
-    '#FCE7F3',
-    '#DB2777',
-    `<circle cx="140" cy="80" r="30" fill="#FDBA74" stroke="#9D174D" stroke-width="5"/>
-     <path d="M110 74 C112 44, 168 44, 170 74" fill="#7C2D12"/>
-     <path d="M84 184 C84 134, 196 134, 196 184 Z" fill="#EC4899" stroke="#9D174D" stroke-width="5"/>`
-  ),
-  PAPÁ: card(
-    '#DBEAFE',
-    '#2563EB',
-    `<circle cx="140" cy="80" r="30" fill="#FDBA74" stroke="#1E40AF" stroke-width="5"/>
-     <path d="M112 72 C116 48, 164 48, 168 72" fill="#3B2820"/>
-     <path d="M84 184 C84 134, 196 134, 196 184 Z" fill="#2563EB" stroke="#1E40AF" stroke-width="5"/>`
-  ),
-  AGUA: card(
-    '#E0F2FE',
-    '#0284C7',
-    `<path d="M140 38 C140 38 86 106 86 138 A54 54 0 0 0 194 138 C194 106 140 38 140 38 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="5"/>
-     <path d="M114 142 Q122 158 136 162" fill="none" stroke="#E0F2FE" stroke-width="6" stroke-linecap="round"/>`
-  ),
-  MESA: card(
-    '#FFEDD5',
-    '#C2410C',
-    `<rect x="52" y="84" width="176" height="24" rx="8" fill="#B45309" stroke="#78350F" stroke-width="5"/>
-     <rect x="70" y="108" width="18" height="72" fill="#92400E"/>
-     <rect x="192" y="108" width="18" height="72" fill="#92400E"/>`
-  ),
-  SOL: card(
-    '#FEF9C3',
-    '#EAB308',
-    `<circle cx="140" cy="110" r="42" fill="#FACC15" stroke="#CA8A04" stroke-width="5"/>
-     <path d="M140 38 V58 M140 162 V182 M68 110 H88 M192 110 H212 M89 59 L103 73 M177 147 L191 161 M191 59 L177 73 M103 147 L89 161" stroke="#CA8A04" stroke-width="7" stroke-linecap="round"/>`
-  ),
-  PIE: card(
-    '#F1F5F9',
-    '#64748B',
-    `<path d="M104 52 V126 C104 150 124 162 176 162 C196 162 200 142 182 136 L146 120 V52 Z" fill="#FDBA74" stroke="#9A3412" stroke-width="5" stroke-linejoin="round"/>`
-  ),
-  MANO: card(
-    '#FEF3C7',
-    '#D97706',
-    `<rect x="98" y="100" width="84" height="68" rx="22" fill="#FDBA74" stroke="#9A3412" stroke-width="5"/>
-     <path d="M106 100 V56 M128 96 V46 M150 96 V48 M172 102 V62 M80 126 L100 118" stroke="#9A3412" stroke-width="12" stroke-linecap="round"/>`
-  ),
-  PATO: card(
-    '#ECFCCB',
-    '#65A30D',
-    `<ellipse cx="132" cy="134" rx="54" ry="34" fill="#FACC15" stroke="#A16207" stroke-width="5"/>
-     <circle cx="172" cy="84" r="26" fill="#FACC15" stroke="#A16207" stroke-width="5"/>
-     <polygon points="196,82 226,90 196,98" fill="#F97316" stroke="#9A3412" stroke-width="4"/>
-     <circle cx="179" cy="79" r="4.5" fill="#1E293B"/>`
-  ),
-  CAMA: card(
-    '#EDE9FE',
-    '#7C3AED',
-    `<rect x="52" y="106" width="176" height="52" rx="10" fill="#8B5CF6" stroke="#4C1D95" stroke-width="5"/>
-     <rect x="64" y="80" width="48" height="26" rx="8" fill="#FFFFFF" stroke="#4C1D95" stroke-width="5"/>
-     <rect x="52" y="66" width="16" height="108" fill="#4C1D95"/>
-     <rect x="212" y="106" width="16" height="68" fill="#4C1D95"/>`
-  ),
-  CASA: card(
-    '#DCFCE7',
-    '#16A34A',
-    `<polygon points="140,38 58,104 222,104" fill="#EF4444" stroke="#991B1B" stroke-width="5" stroke-linejoin="round"/>
-     <rect x="78" y="104" width="124" height="76" fill="#FFFFFF" stroke="#334155" stroke-width="5"/>
-     <rect x="122" y="130" width="36" height="50" fill="#92400E"/>`
-  ),
+  PAN: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=700&q=80',
+  LECHE: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=700&q=80',
+  MAMÁ: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=700&q=80',
+  PAPÁ: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=700&q=80',
+  AGUA: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=700&q=80',
+  MESA: 'https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?auto=format&fit=crop&w=700&q=80',
+  SOL: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=700&q=80',
+  PIE: 'https://images.unsplash.com/photo-1519824145371-296894a0daa9?auto=format&fit=crop&w=700&q=80',
+  MANO: 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=700&q=80',
+  PATO: 'https://images.unsplash.com/photo-1555852095-64e7428df0fa?auto=format&fit=crop&w=700&q=80',
+  CAMA: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=700&q=80',
+  CASA: 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=700&q=80',
 };
 
 const MOUTH_CARDS: Record<string, string> = {
