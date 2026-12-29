@@ -1,12 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import {
-  AVATARS,
-  Avatar,
-  ErrorBox,
-  loadAvatarConfig,
-  saveAvatarConfig,
-  type AvatarConfig,
-} from '../components/ui';
+import { AVATARS, Avatar, ErrorBox } from '../components/ui';
 import { CONSONANTS, MODULES } from '../data/exercisesCatalog';
 import { useAuth } from '../lib/auth';
 import type { AgeBand, Student } from '../lib/database.types';
@@ -14,30 +7,6 @@ import { errorText, supabase } from '../lib/supabase';
 
 const PHASES = ['0 · Postura', '1 · Tiempo', '2 · Lectoescritura', '3 · Matemática funcional'];
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-
-const SKIN_TONES = ['#F5D0B5', '#F1C6A4', '#E8B896', '#D49A74', '#B57B54'];
-const HAIR_COLORS = ['#241812', '#4A3122', '#6E472B', '#A67C4E', '#C99E67'];
-const OUTFIT_COLORS = ['#0D9488', '#EA580C', '#E11D48', '#2563EB', '#059669', '#334155'];
-const HAIR_STYLES: Array<{ id: AvatarHairStyle; label: string }> = [
-  { id: 'short', label: 'Corto' },
-  { id: 'fade', label: 'Fade' },
-  { id: 'curly', label: 'Rulos' },
-  { id: 'bob', label: 'Bob' },
-  { id: 'long', label: 'Largo' },
-  { id: 'bun', label: 'Rodete' },
-];
-const ACCESSORIES: Array<{ id: AvatarAccessory; label: string }> = [
-  { id: 'none', label: 'Ninguno' },
-  { id: 'glasses', label: 'Anteojos' },
-  { id: 'cap', label: 'Gorra' },
-  { id: 'headband', label: 'Vincha' },
-  { id: 'headphones', label: 'Auriculares' },
-];
-const EXPRESSIONS: Array<{ id: AvatarExpression; label: string }> = [
-  { id: 'smile', label: 'Sonrisa' },
-  { id: 'wink', label: 'Guiño' },
-  { id: 'calm', label: 'Tranquilo' },
-];
 
 export function StudentForm({ student, onDone }: { student?: Student; onDone: () => void }) {
   const { profile } = useAuth();
@@ -53,19 +22,11 @@ export function StudentForm({ student, onDone }: { student?: Student; onDone: ()
   });
   const band: AgeBand = age >= 11 ? 'teen' : 'child';
   const [avatar, setAvatar] = useState(student?.avatar_style ?? 'perro');
-  const [avatarConfig, setAvatarConfig] = useState<AvatarConfig>(() =>
-    loadAvatarConfig(student?.id, student?.avatar_style ?? 'sol')
-  );
   const [phase, setPhase] = useState(student?.active_phase ?? 0);
   const [mods, setMods] = useState<string[]>(student?.enabled_modules ?? MODULES.map((m) => m.key));
   const [cons, setCons] = useState<string[]>(student?.enabled_consonants ?? ['M', 'P']);
   const [error, setError] = useState<string>();
   const [saved, setSaved] = useState(false);
-
-  const setCfg = <K extends keyof AvatarConfig>(key: K, value: AvatarConfig[K]) => {
-    setAvatarConfig((prev) => ({ ...prev, [key]: value }));
-    setSaved(false);
-  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -75,10 +36,7 @@ export function StudentForm({ student, onDone }: { student?: Student; onDone: ()
       ? await supabase.from('students').update(isParent ? full : teaching).eq('id', student.id).select('id').single()
       : await supabase.from('students').insert({ ...full, parent_id: profile!.id }).select('id').single();
     if (err) return setError(errorText(err));
-    if (data?.id) {
-      localStorage.setItem(`mis-pasos:age:${data.id}`, String(age));
-      saveAvatarConfig(data.id, avatarConfig);
-    }
+    if (data?.id) localStorage.setItem(`mis-pasos:age:${data.id}`, String(age));
     setError(undefined);
     setSaved(true);
     onDone();
@@ -106,7 +64,7 @@ export function StudentForm({ student, onDone }: { student?: Student; onDone: ()
           {/* Selector de Avatar ilustrado inclusivo (estilo Bitmoji real) */}
           <div className="space-y-4 rounded-3xl border border-amber-200/80 bg-[#fbf7ee] p-5">
             <div className="flex items-center gap-4">
-              <Avatar name={name || 'A'} band={band} style={avatar} config={avatarConfig} />
+              <Avatar name={name || 'A'} band={band} style={avatar} />
               <div>
                 <p className="text-sm font-black uppercase tracking-wide text-slate-900">Elegí el avatar</p>
                 <p className="text-xs font-semibold text-slate-600">
