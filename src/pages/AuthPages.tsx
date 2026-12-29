@@ -42,12 +42,14 @@ const Shell = ({ title, children }: { title: string; children: ReactNode }) => (
     </aside>
 
     {/* Columna de acceso */}
-    <main className="flex items-center justify-center p-5 sm:p-10">
+    <main className="flex items-center justify-center bg-gradient-to-br from-[#fffaf3] via-[#f8f3ea] to-[#f1ebe0] p-5 sm:p-10">
       <div className="w-full max-w-md">
-        <div className="card space-y-4 border-slate-200/80 shadow-md">
-          <div>
-            <p className="text-xs font-extrabold tracking-widest text-teal-700 uppercase">Acceso</p>
-            <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">{title}</h1>
+        <div className="space-y-5 rounded-[2rem] border border-stone-200/90 bg-white/95 p-7 shadow-xl shadow-stone-200/60 backdrop-blur sm:p-8">
+          <div className="space-y-1">
+            <span className="inline-block rounded-full bg-teal-50 px-3 py-1 text-[11px] font-black tracking-widest text-teal-700 uppercase">
+              Acceso
+            </span>
+            <h1 className="text-3xl font-black tracking-tight text-slate-900">{title}</h1>
           </div>
           {children}
         </div>
@@ -137,22 +139,35 @@ export function AuthPage({ mode }: { mode: Mode }) {
         )}
         <ErrorBox text={error} />
         {info && <p role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">{info}</p>}
-        <button className="btn-primary w-full bg-teal-700 hover:bg-teal-800" disabled={busy}>
+        <button
+          className="w-full rounded-2xl bg-gradient-to-r from-teal-700 to-emerald-600 px-5 py-3.5 text-base font-black tracking-wide text-white shadow-md shadow-teal-700/20 transition hover:from-teal-800 hover:to-emerald-700 disabled:opacity-60"
+          disabled={busy}
+        >
           {busy ? 'Un momento…' : mode === 'login' ? 'INGRESAR' : mode === 'register' ? 'CREAR CUENTA' : 'ENVIAR ENLACE'}
         </button>
       </form>
 
       {mode !== 'reset' && (
-        <div className="space-y-2 pt-1">
+        <div className="space-y-2.5 pt-1">
           <div className="relative flex items-center py-1">
-            <div className="grow border-t border-slate-200" />
-            <span className="mx-3 text-xs font-bold text-slate-400 uppercase">o</span>
-            <div className="grow border-t border-slate-200" />
+            <div className="grow border-t border-stone-200" />
+            <span className="mx-3 text-xs font-bold text-stone-400 uppercase">o</span>
+            <div className="grow border-t border-stone-200" />
           </div>
-          <button type="button" className="btn-soft w-full" onClick={() => void oauth('google')}>
+          <button
+            type="button"
+            className="flex w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-stone-200 bg-white px-4 py-3 text-sm font-extrabold text-slate-800 transition hover:border-teal-500 hover:bg-teal-50/40"
+            onClick={() => void oauth('google')}
+          >
+            <span className="grid size-5 place-items-center rounded-full bg-stone-100 text-xs font-black text-slate-800">G</span>
             CONTINUAR CON GOOGLE
           </button>
-          <button type="button" className="btn-soft w-full" onClick={() => void oauth('azure')}>
+          <button
+            type="button"
+            className="flex w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-stone-200 bg-white px-4 py-3 text-sm font-extrabold text-slate-800 transition hover:border-teal-500 hover:bg-teal-50/40"
+            onClick={() => void oauth('azure')}
+          >
+            <span className="grid size-5 place-items-center rounded bg-sky-100 text-xs font-black text-sky-800">⊞</span>
             CONTINUAR CON MICROSOFT / OUTLOOK
           </button>
         </div>
