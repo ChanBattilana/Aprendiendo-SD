@@ -94,10 +94,27 @@ const WORD_CARDS: Record<string, string> = {
   PAPÁ: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=700&q=80',
   AGUA: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=700&q=80',
   MESA: 'https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?auto=format&fit=crop&w=700&q=80',
-  SOL: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=700&q=80',
-  PIE: 'https://images.unsplash.com/photo-1519824145371-296894a0daa9?auto=format&fit=crop&w=700&q=80',
-  MANO: 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=700&q=80',
-  PATO: 'https://images.unsplash.com/photo-1555852095-64e7428df0fa?auto=format&fit=crop&w=700&q=80',
+  SOL: card(
+    '#FEF9C3',
+    '#EAB308',
+    `<circle cx="140" cy="110" r="42" fill="#FACC15" stroke="#CA8A04" stroke-width="5"/>
+     <path d="M140 38 V58 M140 162 V182 M68 110 H88 M192 110 H212 M89 59 L103 73 M177 147 L191 161 M191 59 L177 73 M103 147 L89 161" stroke="#CA8A04" stroke-width="7" stroke-linecap="round"/>`
+  ),
+  PIE: '/images/words/pie.jpg',
+  MANO: card(
+    '#FEF3C7',
+    '#D97706',
+    `<rect x="98" y="100" width="84" height="68" rx="22" fill="#FDBA74" stroke="#9A3412" stroke-width="5"/>
+     <path d="M106 100 V56 M128 96 V46 M150 96 V48 M172 102 V62 M80 126 L100 118" stroke="#9A3412" stroke-width="12" stroke-linecap="round"/>`
+  ),
+  PATO: card(
+    '#ECFCCB',
+    '#65A30D',
+    `<ellipse cx="132" cy="134" rx="54" ry="34" fill="#FACC15" stroke="#A16207" stroke-width="5"/>
+     <circle cx="172" cy="84" r="26" fill="#FACC15" stroke="#A16207" stroke-width="5"/>
+     <polygon points="196,82 226,90 196,98" fill="#F97316" stroke="#9A3412" stroke-width="4"/>
+     <circle cx="179" cy="79" r="4.5" fill="#1E293B"/>`
+  ),
   CAMA: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=700&q=80',
   CASA: 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=700&q=80',
 };
