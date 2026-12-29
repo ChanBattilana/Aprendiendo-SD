@@ -233,10 +233,10 @@ export function buildBitmojiSvg(cfg: AvatarConfig): string {
 }
 
 export const AVATARS: Record<string, { label: string; bg: string; accent: string; svg: string }> = {
-  sol: { label: 'Nena con anteojos', bg: 'from-amber-200 to-orange-300', accent: 'border-t-amber-500', svg: buildBitmojiSvg(AVATAR_PRESETS.sol!) },
-  gato: { label: 'Nene sonrisa', bg: 'from-teal-200 to-emerald-300', accent: 'border-t-teal-500', svg: buildBitmojiSvg(AVATAR_PRESETS.gato!) },
-  perro: { label: 'Nene rulos', bg: 'from-sky-200 to-indigo-300', accent: 'border-t-sky-500', svg: buildBitmojiSvg(AVATAR_PRESETS.perro!) },
-  rana: { label: 'Nena alegre', bg: 'from-rose-200 to-pink-300', accent: 'border-t-rose-500', svg: buildBitmojiSvg(AVATAR_PRESETS.rana!) },
+  sol: { label: 'Nena con anteojos', bg: 'from-amber-200 to-orange-300', accent: 'border-t-amber-500', svg: '/images/avatars/girl-pigtails.jpg' },
+  gato: { label: 'Nene con rulos', bg: 'from-sky-200 to-cyan-300', accent: 'border-t-sky-500', svg: '/images/avatars/boy-curly.jpg' },
+  perro: { label: 'Nene con anteojos', bg: 'from-teal-200 to-emerald-300', accent: 'border-t-teal-500', svg: '/images/avatars/boy-glasses.jpg' },
+  rana: { label: 'Adolescente auriculares', bg: 'from-emerald-200 to-teal-300', accent: 'border-t-emerald-500', svg: '/images/avatars/teen-headphones.png' },
 };
 
 export function getStudentAgeLabel(id: string, band: 'child' | 'teen'): string {
@@ -249,7 +249,6 @@ export function Avatar({
   name,
   style,
   photo,
-  studentId,
   config,
 }: {
   name: string;
@@ -259,7 +258,15 @@ export function Avatar({
   studentId?: string;
   config?: AvatarConfig;
 }) {
-  if (photo) return <img src={photo} alt={name} className="size-20 rounded-full object-cover ring-4 ring-white shadow-md" />;
-  const resolved = config ?? loadAvatarConfig(studentId, style);
-  return <img src={buildBitmojiSvg(resolved)} alt={name} className="size-20 shrink-0 rounded-full object-cover ring-4 ring-white shadow-md" />;
+  if (photo) return <img src={photo} alt={name} className="size-20 shrink-0 rounded-full object-cover ring-4 ring-white shadow-md" />;
+  const ringBg = config?.bgColor;
+  const preset = AVATARS[style] ?? AVATARS.perro!;
+  return (
+    <img
+      src={preset.svg}
+      alt={name}
+      className="size-20 shrink-0 rounded-full object-cover ring-4 ring-white shadow-md"
+      style={ringBg ? { backgroundColor: ringBg } : undefined}
+    />
+  );
 }

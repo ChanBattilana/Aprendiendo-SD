@@ -1,13 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import {
+  AVATARS,
   Avatar,
   ErrorBox,
   loadAvatarConfig,
   saveAvatarConfig,
-  type AvatarAccessory,
   type AvatarConfig,
-  type AvatarExpression,
-  type AvatarHairStyle,
 } from '../components/ui';
 import { CONSONANTS, MODULES } from '../data/exercisesCatalog';
 import { useAuth } from '../lib/auth';
@@ -54,7 +52,7 @@ export function StudentForm({ student, onDone }: { student?: Student; onDone: ()
     return 6;
   });
   const band: AgeBand = age >= 11 ? 'teen' : 'child';
-  const [avatar] = useState(student?.avatar_style ?? 'sol');
+  const [avatar, setAvatar] = useState(student?.avatar_style ?? 'perro');
   const [avatarConfig, setAvatarConfig] = useState<AvatarConfig>(() =>
     loadAvatarConfig(student?.id, student?.avatar_style ?? 'sol')
   );
@@ -105,85 +103,33 @@ export function StudentForm({ student, onDone }: { student?: Student; onDone: ()
             </label>
           </div>
 
-          {/* Creador de Avatar estilo Bitmoji inclusivo */}
+          {/* Selector de Avatar ilustrado inclusivo (estilo Bitmoji real) */}
           <div className="space-y-4 rounded-3xl border border-amber-200/80 bg-[#fbf7ee] p-5">
             <div className="flex items-center gap-4">
               <Avatar name={name || 'A'} band={band} style={avatar} config={avatarConfig} />
               <div>
-                <p className="text-sm font-black uppercase tracking-wide text-slate-900">Avatar personalizado</p>
+                <p className="text-sm font-black uppercase tracking-wide text-slate-900">Elegí el avatar</p>
                 <p className="text-xs font-semibold text-slate-600">
-                  Elegí piel, pelo, ropa y accesorios para representar a {name || 'tu hijo/a'}.
+                  Ilustraciones cálidas e inclusivas para representar a {name || 'tu hijo/a'}.
                 </p>
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div>
-                <p className="mb-1.5 text-xs font-black uppercase text-slate-600">Piel</p>
-                <div className="flex gap-2">
-                  {SKIN_TONES.map((c) => (
-                    <button key={c} type="button" onClick={() => setCfg('skinTone', c)}
-                      className={`size-8 rounded-full border-2 transition ${avatarConfig.skinTone === c ? 'scale-110 border-slate-900' : 'border-white'}`}
-                      style={{ backgroundColor: c }} />
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="mb-1.5 text-xs font-black uppercase text-slate-600">Pelo</p>
-                <div className="flex gap-2">
-                  {HAIR_COLORS.map((c) => (
-                    <button key={c} type="button" onClick={() => setCfg('hairColor', c)}
-                      className={`size-8 rounded-full border-2 transition ${avatarConfig.hairColor === c ? 'scale-110 border-slate-900' : 'border-white'}`}
-                      style={{ backgroundColor: c }} />
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="mb-1.5 text-xs font-black uppercase text-slate-600">Remera / Buzo</p>
-                <div className="flex flex-wrap gap-2">
-                  {OUTFIT_COLORS.map((c) => (
-                    <button key={c} type="button" onClick={() => setCfg('outfitColor', c)}
-                      className={`size-8 rounded-full border-2 transition ${avatarConfig.outfitColor === c ? 'scale-110 border-slate-900' : 'border-white'}`}
-                      style={{ backgroundColor: c }} />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div>
-                <p className="mb-1.5 text-xs font-black uppercase text-slate-600">Corte</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {HAIR_STYLES.map((s) => (
-                    <button key={s.id} type="button" onClick={() => setCfg('hairStyle', s.id)}
-                      className={`rounded-xl px-2.5 py-1 text-xs font-bold border ${avatarConfig.hairStyle === s.id ? 'bg-teal-700 text-white border-teal-800' : 'bg-white text-slate-700 border-stone-200'}`}>
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="mb-1.5 text-xs font-black uppercase text-slate-600">Accesorio</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {ACCESSORIES.map((a) => (
-                    <button key={a.id} type="button" onClick={() => setCfg('accessory', a.id)}
-                      className={`rounded-xl px-2.5 py-1 text-xs font-bold border ${avatarConfig.accessory === a.id ? 'bg-amber-600 text-white border-amber-700' : 'bg-white text-slate-700 border-stone-200'}`}>
-                      {a.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="mb-1.5 text-xs font-black uppercase text-slate-600">Expresión</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {EXPRESSIONS.map((ex) => (
-                    <button key={ex.id} type="button" onClick={() => setCfg('expression', ex.id)}
-                      className={`rounded-xl px-2.5 py-1 text-xs font-bold border ${avatarConfig.expression === ex.id ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-700 border-stone-200'}`}>
-                      {ex.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {Object.entries(AVATARS).map(([key, item]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={avatar === key}
+                  onClick={() => { setAvatar(key); setSaved(false); }}
+                  className={`flex flex-col items-center gap-2 rounded-2xl border-2 bg-white p-3 transition ${
+                    avatar === key ? 'border-teal-600 ring-4 ring-teal-100 shadow-sm' : 'border-stone-200 hover:border-teal-400'
+                  }`}
+                >
+                  <img src={item.svg} alt={item.label} className="size-16 rounded-full object-cover shadow-sm" />
+                  <span className="text-center text-xs font-bold text-slate-700">{item.label}</span>
+                </button>
+              ))}
             </div>
           </div>
         </>
