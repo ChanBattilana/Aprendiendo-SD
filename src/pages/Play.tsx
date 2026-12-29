@@ -26,8 +26,34 @@ async function load(id: string) {
   };
 }
 
+const PHASE_LABELS: Record<number, { label: string; badge: string }> = {
+  0: { label: 'FASE 0 · PREPARACIÓN', badge: 'from-emerald-600 to-teal-600' },
+  1: { label: 'FASE 1 · TIEMPO Y EMOCIONES', badge: 'from-sky-600 to-teal-600' },
+  2: { label: 'FASE 2 · LECTOESCRITURA', badge: 'from-amber-600 to-orange-500' },
+  3: { label: 'FASE 3 · MATEMÁTICA FUNCIONAL', badge: 'from-rose-600 to-amber-500' },
+};
+
+const MODULE_ACCENTS: Record<string, string> = {
+  posture: 'border-emerald-200 hover:border-emerald-500',
+  emotions: 'border-amber-200 hover:border-amber-500',
+  calendar: 'border-sky-200 hover:border-sky-500',
+  vowels: 'border-rose-200 hover:border-rose-500',
+  articulemes: 'border-pink-200 hover:border-pink-500',
+  consonants: 'border-teal-200 hover:border-teal-500',
+  syllables: 'border-indigo-200 hover:border-indigo-500',
+  words: 'border-orange-200 hover:border-orange-500',
+  tracing: 'border-violet-200 hover:border-violet-500',
+  math: 'border-blue-200 hover:border-blue-500',
+};
+
 const PIN_KEY = 'mis-pasos:adult-pin';
 const PIN_ENABLED_KEY = 'mis-pasos:pin-enabled';
+const CYCLE_STORAGE_KEY = (studentId: string, modKey: string) => `mis-pasos:cycle:${studentId}:${modKey}`;
+
+function getStoredCycle(studentId: string, modKey: string): number {
+  const v = Number(localStorage.getItem(CYCLE_STORAGE_KEY(studentId, modKey)));
+  return Number.isFinite(v) && v >= 1 ? v : 1;
+}
 
 export function Play() {
   const { id = '', module } = useParams();
@@ -58,60 +84,102 @@ export function Play() {
           ? <Session key={current.key} student={student} module={current.key} title={current.title} photos={photos} initialDone={done} />
           : (
             <>
-              <header className="mb-8 flex flex-wrap items-center gap-4 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm">
+              <header className="mb-8 flex flex-wrap items-center gap-4 rounded-[2rem] bg-gradient-to-br from-teal-700 via-teal-600 to-emerald-600 p-5 text-white shadow-lg sm:p-6">
                 <Avatar name={student.display_name} band={student.age_band} style={student.avatar_style} photo={photos.get('portrait')?.url} />
-                <div className="mr-auto">
-                  <p className="text-xs font-extrabold tracking-widest text-indigo-600">MI CAMINO · FASE {student.active_phase}</p>
-                  <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">HOLA, {student.display_name}</h1>
+                <div className="mr-auto space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-white/20 px-3 py-0.5 text-xs font-black tracking-widest text-white">
+                      FASE {student.active_phase}
+                    </span>
+                    <span className="rounded-full bg-amber-400 px-3 py-0.5 text-xs font-black tracking-wider text-amber-950">
+                      {done.size} {done.size === 1 ? 'LOGRO' : 'LOGROS'}
+                    </span>
+                  </div>
+                  <h1 className="text-2xl font-black tracking-tight sm:text-3xl">HOLA, {student.display_name}</h1>
                 </div>
-                <button type="button" onClick={handleExit} className="btn-soft text-sm">SALIR</button>
+                <button type="button" onClick={handleExit} className="rounded-2xl bg-white px-5 py-2.5 text-sm font-black text-teal-900 shadow-sm transition hover:bg-amber-50">SALIR</button>
               </header>
               {exitOpen && <AdultExitGate onClose={() => setExitOpen(false)} />}
-              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {mods.map((m) => {
-                  const items = available(m.key, a);
-                  if (!items.length) return null;
-                  const locked = isLocked(m.phase);
-                  const doneCount = items.filter((e) => done.has(e.id)).length;
-                  const pct = Math.round((doneCount / items.length) * 100);
-                  return (
-                    <li key={m.key}>
-                      {locked ? (
-                        <div className="flex h-48 flex-col justify-between rounded-3xl border border-stone-300/80 bg-stone-100 p-5 text-stone-500">
-                          <span aria-hidden className="text-2xl">🔒</span>
-                          <div>
-                            <p className="text-lg font-black">{m.title}</p>
-                            <p className="text-xs font-bold">PLAN REQUERIDO</p>
-                          </div>
-                        </div>
-                      ) : (
-                        <Link to={`/alumno/${id}/${m.key}`} className="flex h-48 flex-col justify-between rounded-3xl border border-stone-300/90 bg-[#fffdf7] p-5 text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md">
-                          <ModulePreview moduleKey={m.key} icon={m.icon} />
-                          <div>
-                            <p className="text-lg font-black leading-tight text-slate-900">{m.title}</p>
-                            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-stone-200/90">
-                              <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${pct}%` }} />
-                            </div>
-                            <p className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-600">
-                              {doneCount === 0 && <span className="inline-block size-2 rounded-full bg-amber-400" />}
-                              <span>{doneCount} DE {items.length}{doneCount === 0 ? ' · SIN EMPEZAR' : ''}</span>
-                            </p>
-                          </div>
-                        </Link>
-                      )}
-                    </li>
-                  );
-                })}
-                <li>
-                  <Link to={`/imprimir/${id}`} className="flex h-48 flex-col justify-between rounded-3xl border border-stone-300/90 bg-[#fffdf7] p-5 text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md">
-                    <span className="grid size-11 place-items-center rounded-xl border border-stone-200 bg-amber-50 text-2xl">🖨️</span>
-                    <div>
-                      <p className="text-lg font-black leading-tight">FICHAS IMPRIMIBLES</p>
-                      <p className="mt-1 text-xs font-bold text-slate-500">MATERIAL PARA PAPEL</p>
+              {[0, 1, 2, 3].map((phaseNum) => {
+                const phaseMods = mods.filter((m) => m.phase === phaseNum);
+                if (phaseMods.length === 0) return null;
+                const phaseInfo = PHASE_LABELS[phaseNum] ?? { label: `FASE ${phaseNum}`, badge: 'from-teal-600 to-emerald-600' };
+                return (
+                  <section key={phaseNum} className="mb-8 space-y-4">
+                    <div className="flex items-center gap-3">
+                      <span className={`rounded-full bg-gradient-to-r ${phaseInfo.badge} px-4 py-1.5 text-xs font-black tracking-wider text-white shadow-sm`}>
+                        {phaseInfo.label}
+                      </span>
+                      <div className="h-0.5 flex-1 rounded-full bg-amber-200/80" />
                     </div>
-                  </Link>
-                </li>
-              </ul>
+                    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {phaseMods.map((m) => {
+                        const items = available(m.key, a);
+                        if (!items.length) return null;
+                        const locked = isLocked(m.phase);
+                        const doneCount = items.filter((e) => done.has(e.id)).length;
+                        const isComplete = doneCount >= items.length && items.length > 0;
+                        const pct = Math.round((doneCount / items.length) * 100);
+                        const cycle = getStoredCycle(id, m.key);
+                        const accent = MODULE_ACCENTS[m.key] ?? 'border-stone-300 hover:border-teal-600';
+                        return (
+                          <li key={m.key}>
+                            {locked ? (
+                              <div className="flex h-52 flex-col justify-between rounded-3xl border-2 border-stone-300/80 bg-stone-100 p-5 text-stone-500">
+                                <span aria-hidden className="text-2xl">🔒</span>
+                                <div>
+                                  <p className="text-lg font-black">{m.title}</p>
+                                  <p className="text-xs font-bold">PLAN REQUERIDO</p>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className={`flex h-full min-h-[13rem] flex-col justify-between rounded-3xl border-2 bg-[#fffdf7] p-5 text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${accent}`}>
+                                <Link to={`/alumno/${id}/${m.key}`} className="flex flex-col gap-3">
+                                  <ModulePreview moduleKey={m.key} icon={m.icon} />
+                                  <div>
+                                    <p className="text-lg font-black leading-tight text-slate-900">{m.title}</p>
+                                    <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-stone-200/90">
+                                      <div className={`h-full rounded-full transition-all ${isComplete ? 'bg-amber-500' : 'bg-emerald-600'}`} style={{ width: `${pct}%` }} />
+                                    </div>
+                                    <p className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-600">
+                                      {doneCount === 0 && <span className="inline-block size-2 rounded-full bg-amber-400" />}
+                                      <span>{doneCount} DE {items.length}{doneCount === 0 ? ' · SIN EMPEZAR' : ''}</span>
+                                    </p>
+                                  </div>
+                                </Link>
+                                {isComplete && (
+                                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/60 pt-2.5">
+                                    <span className="text-[11px] font-black text-amber-700">★ VUELTA {cycle} COMPLETADA</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        localStorage.setItem(CYCLE_STORAGE_KEY(id, m.key), String(cycle + 1));
+                                        nav(`/alumno/${id}/${m.key}`);
+                                      }}
+                                      className="rounded-xl bg-amber-100 px-3 py-1 text-[11px] font-black text-amber-900 hover:bg-amber-200"
+                                    >
+                                      REPASAR DE NUEVO
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                );
+              })}
+              <div className="mt-4">
+                <Link to={`/imprimir/${id}`} className="inline-flex items-center gap-4 rounded-3xl border-2 border-stone-300/90 bg-[#fffdf7] px-6 py-4 text-slate-900 shadow-sm transition hover:border-teal-600 hover:shadow-md">
+                  <span className="grid size-12 place-items-center rounded-2xl border border-stone-200 bg-amber-50 text-2xl">🖨️</span>
+                  <div>
+                    <p className="text-lg font-black leading-tight">FICHAS IMPRIMIBLES</p>
+                    <p className="mt-0.5 text-xs font-bold text-slate-500">MATERIAL PARA PAPEL</p>
+                  </div>
+                </Link>
+              </div>
               {mods.length === 0 && <p className="card">TODAVÍA NO HAY ACTIVIDADES HABILITADAS.</p>}
             </>
           )}
