@@ -12,8 +12,8 @@ jobs:
     steps:
       - name: Ping liviano a la REST API de Supabase
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://yrfsensdanocvxtwmxia.supabase.co' }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'sb_publishable_TysrSfC1INm3aMSJaD7vcw_-uzTGoYe' }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
             echo "Error: Faltan los secrets SUPABASE_URL o SUPABASE_ANON_KEY."
