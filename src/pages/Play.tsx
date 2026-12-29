@@ -85,7 +85,7 @@ export function Play() {
           : (
             <>
               <header className="mb-8 flex flex-wrap items-center gap-4 rounded-[2rem] bg-gradient-to-br from-teal-700 via-teal-600 to-emerald-600 p-5 text-white shadow-lg sm:p-6">
-                <Avatar name={student.display_name} band={student.age_band} style={student.avatar_style} photo={photos.get('portrait')?.url} />
+                <Avatar studentId={student.id} name={student.display_name} band={student.age_band} style={student.avatar_style} photo={photos.get('portrait')?.url} />
                 <div className="mr-auto space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-white/20 px-3 py-0.5 text-xs font-black tracking-widest text-white">
@@ -100,86 +100,83 @@ export function Play() {
                 <button type="button" onClick={handleExit} className="rounded-2xl bg-white px-5 py-2.5 text-sm font-black text-teal-900 shadow-sm transition hover:bg-amber-50">SALIR</button>
               </header>
               {exitOpen && <AdultExitGate onClose={() => setExitOpen(false)} />}
-              {[0, 1, 2, 3].map((phaseNum) => {
-                const phaseMods = mods.filter((m) => m.phase === phaseNum);
-                if (phaseMods.length === 0) return null;
-                const phaseInfo = PHASE_LABELS[phaseNum] ?? { label: `FASE ${phaseNum}`, badge: 'from-teal-600 to-emerald-600' };
-                return (
-                  <section key={phaseNum} className="mb-8 space-y-4">
-                    <div className="flex items-center gap-3">
-                      <span className={`rounded-full bg-gradient-to-r ${phaseInfo.badge} px-4 py-1.5 text-xs font-black tracking-wider text-white shadow-sm`}>
-                        {phaseInfo.label}
-                      </span>
-                      <div className="h-0.5 flex-1 rounded-full bg-amber-200/80" />
+              <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {mods.map((m) => {
+                  const items = available(m.key, a);
+                  if (!items.length) return null;
+                  const locked = isLocked(m.phase);
+                  const doneCount = items.filter((e) => done.has(e.id)).length;
+                  const isComplete = doneCount >= items.length && items.length > 0;
+                  const pct = Math.round((doneCount / items.length) * 100);
+                  const cycle = getStoredCycle(id, m.key);
+                  const phaseInfo = PHASE_LABELS[m.phase] ?? { label: `FASE ${m.phase}`, badge: 'from-teal-600 to-emerald-600' };
+                  const accent = MODULE_ACCENTS[m.key] ?? 'border-stone-200 hover:border-teal-600';
+                  return (
+                    <li key={m.key}>
+                      {locked ? (
+                        <div className="flex h-full min-h-[14rem] flex-col justify-between rounded-3xl border border-stone-300/80 bg-stone-100/90 p-5 text-stone-500">
+                          <div className="flex items-center justify-between">
+                            <span className="rounded-full bg-stone-200 px-3 py-1 text-[10px] font-black tracking-wider text-stone-600">FASE {m.phase}</span>
+                            <span aria-hidden className="text-xl">🔒</span>
+                          </div>
+                          <div>
+                            <p className="text-lg font-black">{m.title}</p>
+                            <p className="text-xs font-bold">PLAN REQUERIDO</p>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className={`flex h-full min-h-[14rem] flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-5 text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${accent}`}>
+                          <Link to={`/alumno/${id}/${m.key}`} className="flex flex-col gap-4">
+                            <div className="flex items-start justify-between gap-2">
+                              <ModulePreview moduleKey={m.key} icon={m.icon} />
+                              <span className={`shrink-0 rounded-full bg-gradient-to-r ${phaseInfo.badge} px-2.5 py-1 text-[10px] font-black tracking-wider text-white`}>
+                                FASE {m.phase}
+                              </span>
+                            </div>
+                            <div>
+                              <p className="text-lg font-black leading-tight text-slate-900">{m.title}</p>
+                              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-stone-200/80">
+                                <div className={`h-full rounded-full transition-all ${isComplete ? 'bg-amber-500' : 'bg-emerald-600'}`} style={{ width: `${pct}%` }} />
+                              </div>
+                              <p className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-600">
+                                {doneCount === 0 && <span className="inline-block size-2 rounded-full bg-amber-400" />}
+                                <span>{doneCount} DE {items.length}{doneCount === 0 ? ' · SIN EMPEZAR' : ''}</span>
+                              </p>
+                            </div>
+                          </Link>
+                          {isComplete && (
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-amber-100 pt-2.5">
+                              <span className="text-[11px] font-black text-amber-700">★ VUELTA {cycle} COMPLETADA</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  localStorage.setItem(CYCLE_STORAGE_KEY(id, m.key), String(cycle + 1));
+                                  nav(`/alumno/${id}/${m.key}`);
+                                }}
+                                className="rounded-xl bg-amber-100 px-3 py-1 text-[11px] font-black text-amber-900 transition hover:bg-amber-200"
+                              >
+                                REPASAR DE NUEVO
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+                <li>
+                  <Link to={`/imprimir/${id}`} className="flex h-full min-h-[14rem] flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-5 text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md">
+                    <div className="flex items-start justify-between">
+                      <span className="grid size-12 place-items-center rounded-2xl border border-stone-200 bg-amber-50 text-2xl">🖨️</span>
+                      <span className="rounded-full bg-slate-800 px-2.5 py-1 text-[10px] font-black tracking-wider text-white">PAPEL</span>
                     </div>
-                    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                      {phaseMods.map((m) => {
-                        const items = available(m.key, a);
-                        if (!items.length) return null;
-                        const locked = isLocked(m.phase);
-                        const doneCount = items.filter((e) => done.has(e.id)).length;
-                        const isComplete = doneCount >= items.length && items.length > 0;
-                        const pct = Math.round((doneCount / items.length) * 100);
-                        const cycle = getStoredCycle(id, m.key);
-                        const accent = MODULE_ACCENTS[m.key] ?? 'border-stone-300 hover:border-teal-600';
-                        return (
-                          <li key={m.key}>
-                            {locked ? (
-                              <div className="flex h-52 flex-col justify-between rounded-3xl border-2 border-stone-300/80 bg-stone-100 p-5 text-stone-500">
-                                <span aria-hidden className="text-2xl">🔒</span>
-                                <div>
-                                  <p className="text-lg font-black">{m.title}</p>
-                                  <p className="text-xs font-bold">PLAN REQUERIDO</p>
-                                </div>
-                              </div>
-                            ) : (
-                              <div className={`flex h-full min-h-[13rem] flex-col justify-between rounded-3xl border-2 bg-[#fffdf7] p-5 text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${accent}`}>
-                                <Link to={`/alumno/${id}/${m.key}`} className="flex flex-col gap-3">
-                                  <ModulePreview moduleKey={m.key} icon={m.icon} />
-                                  <div>
-                                    <p className="text-lg font-black leading-tight text-slate-900">{m.title}</p>
-                                    <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-stone-200/90">
-                                      <div className={`h-full rounded-full transition-all ${isComplete ? 'bg-amber-500' : 'bg-emerald-600'}`} style={{ width: `${pct}%` }} />
-                                    </div>
-                                    <p className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-600">
-                                      {doneCount === 0 && <span className="inline-block size-2 rounded-full bg-amber-400" />}
-                                      <span>{doneCount} DE {items.length}{doneCount === 0 ? ' · SIN EMPEZAR' : ''}</span>
-                                    </p>
-                                  </div>
-                                </Link>
-                                {isComplete && (
-                                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/60 pt-2.5">
-                                    <span className="text-[11px] font-black text-amber-700">★ VUELTA {cycle} COMPLETADA</span>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        localStorage.setItem(CYCLE_STORAGE_KEY(id, m.key), String(cycle + 1));
-                                        nav(`/alumno/${id}/${m.key}`);
-                                      }}
-                                      className="rounded-xl bg-amber-100 px-3 py-1 text-[11px] font-black text-amber-900 hover:bg-amber-200"
-                                    >
-                                      REPASAR DE NUEVO
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                );
-              })}
-              <div className="mt-4">
-                <Link to={`/imprimir/${id}`} className="inline-flex items-center gap-4 rounded-3xl border-2 border-stone-300/90 bg-[#fffdf7] px-6 py-4 text-slate-900 shadow-sm transition hover:border-teal-600 hover:shadow-md">
-                  <span className="grid size-12 place-items-center rounded-2xl border border-stone-200 bg-amber-50 text-2xl">🖨️</span>
-                  <div>
-                    <p className="text-lg font-black leading-tight">FICHAS IMPRIMIBLES</p>
-                    <p className="mt-0.5 text-xs font-bold text-slate-500">MATERIAL PARA PAPEL</p>
-                  </div>
-                </Link>
-              </div>
+                    <div>
+                      <p className="text-lg font-black leading-tight">FICHAS IMPRIMIBLES</p>
+                      <p className="mt-1 text-xs font-bold text-slate-500">MATERIAL PARA CASA</p>
+                    </div>
+                  </Link>
+                </li>
+              </ul>
               {mods.length === 0 && <p className="card">TODAVÍA NO HAY ACTIVIDADES HABILITADAS.</p>}
             </>
           )}

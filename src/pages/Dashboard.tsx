@@ -60,7 +60,7 @@ export function Dashboard() {
           return (
             <li key={s.id} className={`card flex flex-col justify-between border-t-8 ${accent} transition hover:shadow-md`}>
               <div className="mb-4 flex items-center gap-4">
-                <Avatar name={s.display_name} band={s.age_band} style={s.avatar_style} />
+                <Avatar studentId={s.id} name={s.display_name} band={s.age_band} style={s.avatar_style} />
                 <div>
                   <p className="text-xl font-black text-slate-900">{s.display_name}</p>
                   <div className="mt-1 flex flex-wrap gap-1.5 text-xs font-bold">
