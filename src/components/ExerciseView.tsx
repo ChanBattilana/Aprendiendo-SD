@@ -14,7 +14,7 @@ function shuffle<T>(a: readonly T[]): T[] {
 const BILLS = [100, 200, 500, 1000];
 export const resolveContent = (e: Exercise): Resolved => (e.content.kind === 'calendar' ? resolveCalendar(e.content.cal, e.content.offset) : e.content);
 
-const Big = 'min-h-24 min-w-24 rounded-3xl border-4 border-slate-200 bg-white px-5 py-3 font-black shadow-sm hover:border-indigo-600 disabled:opacity-40';
+const Big = 'min-h-24 min-w-24 rounded-3xl border-2 border-stone-200 bg-white px-5 py-3 font-black text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:bg-teal-50/40 disabled:opacity-40';
 
 function Choice({ options, answer, big, done, onAttempt }: { options: string[]; answer: string; big?: boolean; done: boolean; onAttempt: (a: Attempt) => void }) {
   const order = useMemo(() => shuffle(options), [options.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -44,7 +44,7 @@ function Build({ tiles, answer, done, onAttempt }: { tiles: string[]; answer: st
     <div className="space-y-5">
       <div className="flex min-h-24 flex-wrap justify-center gap-2" aria-live="polite">
         {answer.map((_, n) => (
-          <button key={n} disabled={done} onClick={() => setPicked(picked.slice(0, n))} className="min-h-16 min-w-16 rounded-2xl border-4 border-dashed border-violet-300 bg-violet-50 px-3 text-3xl font-black">{picked[n] !== undefined ? order[picked[n]!] : ''}</button>
+          <button key={n} disabled={done} onClick={() => setPicked(picked.slice(0, n))} className="min-h-16 min-w-16 rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50 px-3 text-3xl font-black text-slate-900">{picked[n] !== undefined ? order[picked[n]!] : ''}</button>
         ))}
       </div>
       <div className="flex flex-wrap justify-center gap-3">

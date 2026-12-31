@@ -63,12 +63,13 @@ export function Tracking() {
       <section className="card my-4 overflow-x-auto">
         <h2 className="mb-2 text-lg font-black">Progreso</h2>
         <table className="w-full text-left">
-          <thead><tr><th>Módulo</th><th>Ejercicios logrados</th><th>Intentos</th><th>Aciertos</th></tr></thead>
+          <thead><tr><th>Módulo</th><th>Ejercicios logrados</th><th>Vueltas (3R)</th><th>Intentos</th><th>Aciertos</th></tr></thead>
           <tbody>{MODULES.map((m) => {
             const rows = summary.filter((r) => r.module_key === m.key);
             const total = EXERCISES.filter((e) => e.module === m.key).length;
+            const cycle = Number(localStorage.getItem(`mis-pasos:cycle:${id}:${m.key}`)) || 1;
             const sum = (k: 'tries' | 'successes') => rows.reduce((t, r) => t + r[k], 0);
-            return <tr key={m.key} className="border-t"><td className="py-1">{m.title}</td><td>{rows.filter((r) => r.successes > 0).length} de {total}</td><td>{sum('tries')}</td><td>{sum('successes')}</td></tr>;
+            return <tr key={m.key} className="border-t border-stone-200"><td className="py-2 font-bold text-slate-900">{m.title}</td><td>{rows.filter((r) => r.successes > 0).length} de {total}</td><td><span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-black text-amber-900">Vuelta {cycle}</span></td><td>{sum('tries')}</td><td>{sum('successes')}</td></tr>;
           })}</tbody>
         </table>
         <details className="mt-3"><summary className="cursor-pointer font-bold">Últimos intentos</summary>

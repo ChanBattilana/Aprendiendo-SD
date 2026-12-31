@@ -62,7 +62,9 @@ add({ id: 'pos-completa', module: 'posture', step: 2, stepTitle: 'LISTO PARA APR
   ['lavado', 'ANTES DE EMPEZAR', ['ME LAVO LAS MANOS', 'ME SECO LAS MANOS']],
   ['mesa', 'PREPARO MI MESA', ['SACO LO QUE NO USO', 'PONGO MI HOJA DERECHA', 'AGARRO EL LÁPIZ CON TRES DEDOS']],
   ['orden', 'AL TERMINAR', ['GUARDO EL LÁPIZ', 'ACOMODO LA SILLA']],
-].forEach(([k, t, items]) => add({ id: `pos-${k as string}`, module: 'posture', step: 3, stepTitle: 'MIS HÁBITOS', prompt: t as string, speak: t as string,
+  ['rutina_diaria', 'RUTINA DIARIA', ['ME LAVO LAS MANOS ANTES DE COMER', 'ME CEPILLO LOS DIENTES', 'GUARDO MIS ÚTILES EN LA MOCHILA']],
+  ['higiene', 'OBJETOS DE HIGIENE', ['CEPILLO DE DIENTES', 'JABÓN', 'TOALLA', 'PEINE']],
+].forEach(([k, t, items]) => add({ id: `pos-${k as string}`, module: 'posture', step: 3, stepTitle: 'MIS HÁBITOS Y AUTONOMÍA', prompt: t as string, speak: t as string,
   content: { kind: 'checklist', items: items as string[] } }));
 
 // ---- Fase 1: 4 pasos estrictos ----
@@ -125,13 +127,33 @@ WORDS.forEach((w, i) => {
     content: { kind: 'build', display: w, answer: [...w], tiles: [...w] } });
 });
 
-// ---- Fase 2: trazado ----
+// ---- Fase 2: trazado y atención ----
 GLYPHS.forEach((g) => {
   const isNum = /\d/.test(g.id);
   const isLetter = g.id.length === 1 && !isNum;
   const step = isNum ? 3 : isLetter ? 2 : 1;
   add({ id: `tra-${g.id}`, module: 'tracing', step, stepTitle: ['TRAZOS', 'LETRAS', 'NÚMEROS'][step - 1]!,
     prompt: `TRAZÁ: ${g.label}`, speak: `Trazá ${g.spoken.toLowerCase()}`, content: { kind: 'trace', glyph: g.id } });
+});
+[
+  ['circulo', 'CÍRCULO', '●', ['●', '■', '▲']],
+  ['cuadrado', 'CUADRADO', '■', ['■', '●', '★']],
+  ['triangulo', 'TRIÁNGULO', '▲', ['▲', '■', '●']],
+  ['estrella', 'ESTRELLA', '★', ['★', '●', '▲']],
+].forEach(([k, label, ans, opts]) => add({
+  id: `ate-forma-${k as string}`, module: 'tracing', step: 4, stepTitle: 'ATENCIÓN · ENCUENTRA EL IGUAL',
+  prompt: `TOCÁ EL ${label as string}`, speak: `Tocá el ${(label as string).toLowerCase()}`,
+  content: { kind: 'choice', display: ans as string, options: opts as string[], answer: ans as string, big: true },
+}));
+add({
+  id: 'ate-diferente-1', module: 'tracing', step: 5, stepTitle: 'ATENCIÓN · ¿CUÁL ES DIFERENTE?',
+  prompt: 'TOCÁ LA FIGURA DIFERENTE', speak: 'Tocá la figura diferente',
+  content: { kind: 'choice', options: ['●', '●', '★'], answer: '★', big: true },
+});
+add({
+  id: 'ate-secuencia-1', module: 'tracing', step: 5, stepTitle: 'MEMORIA VISUAL · SECUENCIA',
+  prompt: 'ARMÁ LA MISMA SECUENCIA', speak: 'Armá la misma secuencia',
+  content: { kind: 'build', display: '● ▲', answer: ['●', '▲'], tiles: ['●', '▲', '■'] },
 });
 
 // ---- Fase 3: matemática funcional ----
